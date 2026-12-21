@@ -531,6 +531,18 @@ CURFILE="QSHSSHC.CLLE"
 SRCTEXT="Run Remote Command over SSH"   
 cpy_member
 
+CURFILE="VIEWTBL.CMD"
+SRCTEXT="View Selected File ot SQL Select Results"   
+cpy_member
+
+CURFILE="VIEWTBLC.CLLE"
+SRCTEXT="View Selected File ot SQL Select Results"   
+cpy_member
+
+CURFILE="VIEWTBLQ.QMQRY"
+SRCTEXT="Run SQL Statement and View Results with STRQMQRY"   
+cpy_member
+
 CURFILE="README.TXT"
 SRCTEXT="Read Me Docs on Setup"
 cpy_member
