@@ -580,6 +580,22 @@
                           SRCMBR(QSHSSHC) +
                           ALWRTVSRC(*NO) REPLACE(*NO) TGTRLS(&TGTRLS)
 
+             /* V1.0.60 */
+             CRTCMD     CMD(&DESTLIB/VIEWTBL) +
+                          PGM(&DESTLIB/VIEWTBLC) +
+                          SRCFILE(&DESTLIB/&DESTFILE) PRDLIB(&DESTLIB)
+
+             /* V1.0.60 */
+             CRTBNDCL   PGM(&DESTLIB/VIEWTBLC) +
+                          SRCFILE(&DESTLIB/&DESTFILE) +
+                          ALWRTVSRC(*NO) REPLACE(*NO) TGTRLS(&TGTRLS)
+
+             /* V1.0.60 */
+             CRTQMQRY   QMQRY(&DESTLIB/VIEWTBLQ) +
+                          SRCFILE(&DESTLIB/&DESTFILE) +
+                          SRCMBR(*QMQRY) SRTSEQ(*SRC) LANGID(*SRC) +
+                          REPLACE(*YES)
+
 /* Create message file for any custom CPF messages */
  /* Initial use case is to log STDOUT msgs with own CPF ID    */
              CRTMSGF    MSGF(&DESTLIB/QSHMSG) TEXT('Qshell CPF +
