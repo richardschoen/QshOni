@@ -498,3 +498,5 @@ Updated SRCBLDC to *CURRENT from V7R3 to support V7R6 and beyond.
 
 ## V1.0.60 - 12/21/2026
 Updated ```RUNSQLSRC``` CL command to support IFS SQL query source files. Previously only a source physical file member could be used for SQL query source.
+
+Added ```VIEWTBL``` convenience command to view a selected DB2 table by utilizing STRQMQRY in the background or utilizing an interactive SQL select statement. Results can be sent to the screen for display, to a print file as a report or to an outfile as desired.
