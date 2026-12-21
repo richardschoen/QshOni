@@ -48,7 +48,7 @@ Email: richard@mobigogo.net
 ❗ If you get an error running ```build.sh``` you may need to run ```dos2unix build.sh``` to convert CR/LF to LF in the build.sh file. You must first have ```dos2unix``` installed via the IBM i open source package management.  Please open an issue to let me know if you run into this problem.
 
 ## News
-```12/21/2026``` - Updated RUNSQLSRC command to support IFS files as well as source physical files for SQL query sources.   
+```12/21/2026``` - Updated RUNSQLSRC command to support IFS files as well as source physical files for SQL query sources. Also added VIEWTBL SQL table viewer command.   
 ```9/22/2026``` - Updated QSHSAV* commands to have *ZLIB for data compression. 
 ```8/6/2026``` - Added the QSHSSH command to run remote commands over SSH using SSH private key or user/password.   
 ```8/4/2026``` - Added the QSHLFTP command to upload and download files using the SFTP functionality in the lftp transfer utility.    
