@@ -1,9 +1,12 @@
-             PGM        PARM(&SRCFILE &SRCMBR &PARMS &PARMVALS +
-                          &PROMPT &DLTTMPSRC &COMMIT &NAMING +
-                          &OPTION &OUTPUT &SECLVLTXT &DSPOUTPUT +
-                          &DLTCMTLINE &DSPTMPSRC &PRTTMPSRC &SPLF +
-                          &USRDTA &USRDFNDTA &PRTOUTQALL)
+             PGM        PARM(&SRCFILE &SRCMBR &SQLIFSFILE &PARMS +
+                          &PARMVALS &PROMPT &DLTTMPSRC &COMMIT +
+                          &NAMING &OPTION &OUTPUT &SECLVLTXT +
+                          &DSPOUTPUT &DLTCMTLINE &DSPTMPSRC +
+                          &PRTTMPSRC &SPLF &USRDTA &USRDFNDTA +
+                          &PRTOUTQALL &SQLLOC)
 
+             DCL        VAR(&SQLIFSFILE) TYPE(*CHAR) LEN(255)
+             DCL        VAR(&SQLLOC) TYPE(*CHAR) LEN(10)
              DCL        VAR(&DLTCMTLINE) TYPE(*CHAR) LEN(4)
              DCL        VAR(&DSPTMPSRC) TYPE(*CHAR) LEN(4)
              DCL        VAR(&USRDFNDTA) TYPE(*CHAR) LEN(255)
@@ -51,9 +54,23 @@
              CHGVAR     VAR(&PRTOUTQ) VALUE(%SST(&PRTOUTQALL 1 10))
              CHGVAR     VAR(&PRTOUTQLIB) VALUE(%SST(&PRTOUTQALL 11 10))
 
-             /* Parse SQL source member name */
+             /* Parse source member parm info if SQLLOC = *SRCMBR */
+             IF         COND(&SQLLOC *EQ *SRCMBR) THEN(DO)
+
              CHGVAR     VAR(&SQLSRCLIB) VALUE(%SST(&SRCFILE 11 10))
              CHGVAR     VAR(&SQLSRCFILE) VALUE(%SST(&SRCFILE 1 10))
+
+            /* Source file or member cannot be *NONE */
+             IF         COND((&SQLSRCFILE *EQ *NONE)) THEN(DO)
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('SQL +
+                          source file name cannot be *NONE. +
+                          Query cancelled') MSGTYPE(*ESCAPE)
+             ENDDO             
+             IF         COND((&SRCMBR *EQ *NONE)) THEN(DO)
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('SQL +
+                          source member name cannot be *NONE. +
+                          Query cancelled') MSGTYPE(*ESCAPE)
+             ENDDO             
 
              CHKOBJ     OBJ(&SQLSRCLIB/&SQLSRCFILE) OBJTYPE(*FILE) +
                           MBR(&SRCMBR)
@@ -62,8 +79,7 @@
                           Source member' |> &SQLSRCLIB |< '/' |< +
                           &SQLSRCFILE |< '(' |< &SRCMBR |< ') was +
                           not found or you don''t have access. +
-                          RUNSQLSRC action query cancelled') +
-                          MSGTYPE(*ESCAPE)
+                          Query cancelled') MSGTYPE(*ESCAPE)
              ENDDO
 
              /* Drop diag message into joblog for SQL source */
@@ -87,6 +103,59 @@
              CPYSRCF    FROMFILE(&SQLSRCLIB/&SQLSRCFILE) +
                           TOFILE(QTEMP/TMPQRYSRC) FROMMBR(&SRCMBR) +
                           TOMBR(TMPQRYSRC) MBROPT(*REPLACE)
+
+             ENDDO        /* ENDDO *SRCMBR */
+
+             /* Parse source member parm info if SQLLOC = *IFSFILE */
+             IF         COND(&SQLLOC *EQ *IFSFILE) THEN(DO)
+
+             /* IFS file cannot be blank */
+             IF         COND(&SQLIFSFILE *EQ ' ') THEN(DO)
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('SQL +
+                          IFS file not specified for *IFSFILE +
+                          option. Query cancelled') MSGTYPE(*ESCAPE)
+             ENDDO
+
+             /* Check for SQL in IFS file */
+             QSHONI/QSHIFSCHK FILNAM(&SQLIFSFILE)
+             /* IFS file not found. bail out */
+             MONMSG     MSGID(CPF9898) EXEC(DO)
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('SQL +
+                          IFS file' |> &SQLIFSFILE |> 'not found. +
+                          Query cancelled') MSGTYPE(*ESCAPE)
+             ENDDO
+             /* IFS file found */
+             MONMSG     MSGID(CPF9897) EXEC(DO)
+             ENDDO
+
+             /* Drop diag message into joblog for SQL source */
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) +
+                          MSGDTA('INFO: SQL IFS file' |> &SQLIFSFILE +
+                          |> 'is being used to run query') +
+                          TOPGMQ(*SAME) MSGTYPE(*DIAG)
+
+             /* Delete temporary source file */
+             /* Make sure doesn't exist.     */
+             DLTF       FILE(QTEMP/TMPQRYSRC)
+             MONMSG     MSGID(CPF0000)
+
+             /* Create temporary source file */
+             CRTSRCPF   FILE(QTEMP/TMPQRYSRC) RCDLEN(240)
+             ADDPFM     FILE(QTEMP/TMPQRYSRC) MBR(TMPQRYSRC) +
+                          SRCTYPE(SQL)
+
+             CHGVAR     VAR(&SQLSRCLIB) VALUE(QTEMP)
+             CHGVAR     VAR(&SQLSRCFILE) VALUE(TMPQRYSRC)
+             CHGVAR     VAR(&SRCMBR) VALUE(TMPQRYSRC)
+
+             /* Copy source member to source file in QTEMP */
+             CPYFRMSTMF FROMSTMF(&SQLIFSFILE) +
+                          TOMBR('/QSYS.LIB/QTEMP.LIB/TMPQRYSRC.FILE/T+
+                          MPQRYSRC.MBR') MBROPT(*REPLACE) +
+                          CVTDTA(*AUTO) STMFCCSID(*STMF) +
+                          DBFCCSID(*FILE)
+
+             ENDDO        /* ENDDO *IFSFILE */
 
              /* Read SQL from source member, remove comment values  */
              /* and update the temp SQL member file in QTEMP */
@@ -220,12 +289,20 @@
              ENDDO
              ENDDO
 
-
+             /* Display appropriate completion msg for srcfile or ifs file */
+             IF         COND(&SQLLOC *EQ *SRCMBR) THEN(DO)
              SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('SQL +
-                          action query ran successfully. Source +
+                          action query ran successfully. SQL source +
                           member' |> &SQLSRCLIB |< '/' |< +
                           &SQLSRCFILE |< '(' |< &SRCMBR |< ')') +
                           MSGTYPE(*COMP)
+             ENDDO              
+             IF         COND(&SQLLOC *EQ *IFSFILE) THEN(DO)
+             SNDPGMMSG  MSGID(CPF9898) MSGF(QCPFMSG) MSGDTA('SQL +
+                          action query ran successfully. SQL source +
+                          IFS file' |> &SQLIFSFILE) +
+                          MSGTYPE(*COMP)
+             ENDDO              
 
              RETURN
 ERRORS:
