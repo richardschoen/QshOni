@@ -496,3 +496,5 @@ Minor syntax changes on QSHSAV* CL programs to fix message spacing.
 ## V1.0.59 - 10/31/2026
 Updated SRCBLDC to *CURRENT from V7R3 to support V7R6 and beyond.
 
+## V1.0.60 - 12/21/2026
+Updated ```RUNSQLSRC``` CL command to support IFS SQL query source files. Previously only a source physical file member could be used for SQL query source.
