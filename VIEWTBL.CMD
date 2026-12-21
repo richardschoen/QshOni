@@ -8,7 +8,7 @@
                           DFT(*) VALUES(* *PRINT *OUTFILE) +
                           EXPR(*YES) CASE(*MONO) PROMPT('Option')
              PARM       KWD(SPLFNAME) TYPE(*CHAR) LEN(10) +
-                          DFT(MBVIEWTBL) PROMPT('Spool file name')
+                          DFT(VIEWTBL) PROMPT('Spool file name')
              PARM       KWD(USRDTA) TYPE(*CHAR) LEN(10) DFT(*NONE) +
                           SPCVAL((*NONE ' ')) PROMPT('User data')
              PARM       KWD(PRTTXT) TYPE(*CHAR) LEN(30) DFT(*NONE) SPCVAL((*NONE ' ')) CASE(*MIXED) +
